@@ -3,13 +3,15 @@
 #include "necrologglobal.h"
 #include "necrologlevel.h"
 
-#include <cstdint>
 #include <vector>
 #include <string>
 #include <map>
 #include <memory>
 #include <sstream>
 #include <functional>
+#include <QJsonObject>
+#include <QJsonDocument>
+#include <QString>
 
 class NECROLOG_DECL_EXPORT NecroLog
 {
@@ -102,8 +104,27 @@ private:
 		void setSpace(bool b) {m_isSpace = b;}
 		void setColor(NecroLog::Color c) {m_logContext.setColor(c);}
 
-		template<typename T>
-		void operator<<(const T &v) {if(m_level != NecroLog::Level::Invalid) {maybeSpace(); m_os << v;}}
+		template <typename T>
+		void operator<<(const T &v)
+		{
+			if (m_level != NecroLog::Level::Invalid)
+			{
+				maybeSpace();
+				// Check if T is a QJsonObject
+				if constexpr (std::is_same_v<T, QJsonObject>)
+				{
+					// Convert QJsonObject to QString using QJsonDocument
+					QString jsonString = QString(QJsonDocument(v).toJson(QJsonDocument::Compact));
+					// Convert QString to std::string and send it to the stream
+					m_os << jsonString.toStdString();
+				}
+				else
+				{
+					m_os << v; // For other types, use the default behavior
+				}
+			}
+		}
+
 	private:
 		void maybeSpace() { if(m_isSpace && m_os.tellp() > 0) m_os << ' '; }
 	private:

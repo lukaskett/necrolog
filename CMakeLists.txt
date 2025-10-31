@@ -36,6 +36,9 @@ target_include_directories(libnecrolog PUBLIC
 
 target_compile_definitions(libnecrolog PRIVATE NECROLOG_BUILD_DLL)
 
+find_package(Qt6 REQUIRED COMPONENTS Core)
+target_link_libraries(libnecrolog PRIVATE Qt6::Core)
+
 if(WITH_EXAMPLES)
 	add_executable(log_example examples/log_example.cpp)
 	target_include_directories(log_example PRIVATE include)
